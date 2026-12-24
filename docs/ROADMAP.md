@@ -12,8 +12,8 @@ Phases in order. Build only what the current phase needs. Tick an item when it's
 
 ## Phase 0 — Set up (2026-12-24)
 - [x] `scripts/checks.sh` runs the project's checks
-- [ ] This branch (`adopt-template`) merged
-- [ ] The ruleset on GitHub (`scripts/setup-github.sh`, DECISIONS #2)
+- [x] This branch (`adopt-template`) merged
+- [x] The ruleset on GitHub (`scripts/setup-github.sh`, DECISIONS #2)
 - [ ] CI passes on a pull request (`docs/CI.md`)
 
 **Done when:** the branch is merged through a pull request with both reviews and CI, and the ruleset is active.
