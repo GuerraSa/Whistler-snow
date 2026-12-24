@@ -1,0 +1,7 @@
+# History
+
+What was merged or built, one paragraph each, newest first: pull request, DECISIONS numbers, and how it was checked. `NEXT.md` stays short by moving its finished items here.
+
+**Project template added (2026-12-24):** added to an existing project on branch `adopt-template`: AGENTS.md, the agents, the docs, `TODO.md`, `scripts/checks.sh` and GitHub Actions (`checks.yml`). No GitLab or own-runner files. DECISIONS #1 to #9 come from the template, the later ones from this project. The app's code did not change.
+
+**Before the template (2025-12-06 to 2026-11-28):** started on 2025-12-06, with lift elevations as the first data in Notion. Weather stations, forecasts and snowfall history followed in December 2025, and the service wrapper on 2025-12-31. In January and February 2026 it moved to the shared `NotionClient`. On 2026-11-25 duplicate rows were fixed, every job was made to run again, tests were added and `requirements.txt` was tracked. The season page was updated on 2026-11-28.

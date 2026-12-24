@@ -6,3 +6,9 @@ __pycache__/
 dump_project.py.env
 .env
 .idea
+venv/
+.venv/
+.aihub/
+*.pem
+*.key
+.claude/settings.local.json
