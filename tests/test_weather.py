@@ -5,6 +5,9 @@ import unittest
 # cred.py is git-ignored; the test needs no real token
 sys.modules.setdefault("cred", types.SimpleNamespace(NOTION_TOKEN="test", GEMINI_API_KEY="test"))
 
+# internal_tools is a private package that CI cannot install; these tests use FakeClient
+sys.modules.setdefault("internal_tools", types.SimpleNamespace(NotionClient=object))
+
 from jobs import weather
 
 

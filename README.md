@@ -38,3 +38,13 @@ graph TD
     
     G -->|Cleaned Data| H[Notion Client]
     H -->|Upsert Rows| I[(Notion Database)]
+```
+
+---
+
+## 🤖 How this repo works
+
+- `AGENTS.md`: the rules for AI agents that work here (`CLAUDE.md` points to it).
+- `docs/`: what it is for (`PRODUCT.md`), the plan (`ROADMAP.md`), past choices (`DECISIONS.md`), and where things stand (`chats/NEXT.md`).
+- `TODO.md`: small open tasks, most important first.
+- `bash scripts/checks.sh`: runs every check; add `--install` to install the packages first. GitHub Actions runs the same script.
