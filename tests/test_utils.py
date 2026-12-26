@@ -1,7 +1,7 @@
 import unittest
 from datetime import date, datetime
 
-from core.utils import card_date, parse_recent_date
+from core.utils import card_date, clean_notion_number, parse_recent_date
 
 
 class TestDates(unittest.TestCase):
@@ -20,6 +20,18 @@ class TestDates(unittest.TestCase):
         self.assertEqual(card_date("Thursday", wed), date(2026, 11, 26))
         self.assertEqual(card_date("Tuesday", wed), date(2026, 12, 1))
         self.assertEqual(card_date("Wednesday", wed), date(2026, 12, 2))
+
+
+class TestCleanNotionNumber(unittest.TestCase):
+    def test_missing_value_gives_the_default(self):
+        for missing in ("-", "", None, "n/a"):
+            with self.subTest(missing=missing):
+                self.assertEqual(clean_notion_number(missing), 0)
+                self.assertIsNone(clean_notion_number(missing, default=None))
+
+    def test_real_zero_stays_zero(self):
+        self.assertEqual(clean_notion_number("0"), 0)
+        self.assertEqual(clean_notion_number("0", default=None), 0)
 
 
 if __name__ == "__main__":
