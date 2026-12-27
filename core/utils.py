@@ -13,14 +13,14 @@ def safe_float(value, default=None):
     except ValueError:
         return default
 
-def clean_notion_number(value_str):
-    """Handles '10-15' ranges by averaging, handles NaNs."""
+def clean_notion_number(value_str, default=0):
+    """Handles '10-15' ranges by averaging. Returns `default` when there is no number ('-', NaN)."""
     if not value_str or value_str == "-" or "nan" in str(value_str).lower():
-        return 0
+        return default
     # Negative lookbehind to allow negative numbers
     numbers = re.findall(r'(?<!\d)-?\d+', str(value_str))
     if not numbers:
-        return 0
+        return default
     ints = list(map(int, numbers))
     return int(round(sum(ints) / len(ints)))
 

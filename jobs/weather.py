@@ -137,9 +137,9 @@ def _process_snow_forecast(url, elevation):
             "Daily Summary": P.rich_text(summaries[i]),
             "Precipitation Type": P.select(p_type),
             "Precipitation Amount": P.number(p_amount),
-            "High": P.number(utils.clean_notion_number(highs[i])),
-            "Low": P.number(utils.clean_notion_number(lows[i])),
-            "Freezing Level (m)": P.number(utils.clean_notion_number(freezing_levels[i]))
+            "High": P.number(utils.clean_notion_number(highs[i], default=None)),
+            "Low": P.number(utils.clean_notion_number(lows[i], default=None)),
+            "Freezing Level (m)": P.number(utils.clean_notion_number(freezing_levels[i], default=None))
         }
 
         if rel_id: props["Forecast Elevation"] = P.relation([rel_id])
