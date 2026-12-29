@@ -2,6 +2,8 @@
 
 What was merged or built, one paragraph each, newest first: pull request, DECISIONS numbers, and how it was checked. `NEXT.md` stays short by moving its finished items here.
 
+**Phase 0's CI item settled (2026-12-29):** pull request #4. CI passed on pull request #3, on GitHub and on GitLab. `AGENTS.md` no longer says the checks run on the owner's machine, which a public repo never does here, and the template paragraph below names the GitLab file. Docs only.
+
 **Missing temperatures stay empty (2026-12-27):** pull request #3. A snow forecast cell with no high, low or freezing level is now sent to Notion as an empty number instead of 0; missing snow and rain still count as 0. Rows already in Notion were not changed. Checked with a test on a made-up report that fails on the old code, and by reading the pinned `internal_tools`, which sends `None` as an empty number. Not run against the live Notion.
 
 **Project template added (2026-12-24):** added to an existing project on branch `adopt-template`: AGENTS.md, the agents, the docs, `TODO.md`, `scripts/checks.sh`, GitHub Actions (`checks.yml`) and GitLab (`.gitlab-ci.yml`). No own-runner files. DECISIONS #1 to #9 come from the template, the later ones from this project. The app's code did not change.
