@@ -14,7 +14,8 @@ Phases in order. Build only what the current phase needs. Tick an item when it's
 - [x] `scripts/checks.sh` runs the project's checks
 - [x] This branch (`adopt-template`) merged
 - [x] The ruleset on GitHub (`scripts/setup-github.sh`, DECISIONS #2)
-- [ ] CI passes on a pull request (`docs/CI.md`)
+- [x] CI passes on a pull request (`docs/CI.md`)
+  - 2026-12-27, pull request #3: GitHub's `checks` job and GitLab's pipeline both passed.
 
 **Done when:** the branch is merged through a pull request with both reviews and CI, and the ruleset is active.
 
