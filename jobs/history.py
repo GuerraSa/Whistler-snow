@@ -23,13 +23,16 @@ def update_snow_history():
 
     soup = bs4.BeautifulSoup(html, "html.parser")
     content = soup.find("div", id="content_history")
-    if not content: return
+    if not content:
+        print("   ⚠️ Snowfall history page: no history table found (layout changed?). Nothing uploaded.")
+        return
 
     clean_lines = [line.strip() for line in content.text.split('\n') if line.strip()]
     try:
         idx = clean_lines.index('Base') + 1
         data_lines = clean_lines[idx:]
-    except:
+    except ValueError:
+        print("   ⚠️ Snowfall history page: no 'Base' heading found (layout changed?). Nothing uploaded.")
         return
 
     rows = []
