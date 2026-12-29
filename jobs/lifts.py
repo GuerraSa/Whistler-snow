@@ -72,13 +72,18 @@ def sync_lift_info():
 
     # 4. Upload
     P = client.Props
+    added = failed = 0
     for _, row in rows_to_add.iterrows():
         props = {
             "Lift Name": P.title(row["Lift Name"]),
             "Bottom Elevation (m)": P.number(row["Bottom Elevation (m)"]),
             "Top Elevation (m)": P.number(row["Top Elevation (m)"])
         }
-        client.add_row(properties=props)
-        print(f"      + Added: {row['Lift Name']}")
+        if client.add_row(properties=props):
+            added += 1
+            print(f"      + Added: {row['Lift Name']}")
+        else:
+            failed += 1
+            print(f"⚠️ Not added: {row['Lift Name']}")
 
-    print("✅ Lift Sync Complete.")
+    print(f"✅ Lift Sync Complete. Added {added}, failed {failed}.")
