@@ -81,7 +81,9 @@ def _process_snow_forecast(url, elevation):
 
     # 3. Extract Table Data
     table = soup.find('table', class_='forecast-table__table')
-    if not table: return minutes_to_update
+    if not table or not table.find('tr', attrs={'data-row': 'days'}):
+        print(f"⚠️ {elevation} forecast page: no forecast table found (layout changed?). Nothing uploaded.")
+        return minutes_to_update
 
     def get_row(name, sel=None, attr=None):
         data = []
@@ -173,6 +175,9 @@ def _process_rwdi_1800m(url, elevation):
                                      datetime.now(utils.WHISTLER_TZ)).replace(tzinfo=utils.WHISTLER_TZ)
 
     cards = soup.find_all("div", class_="alpine__card")
+    if not cards:
+        print(f"⚠️ {elevation} forecast page: no forecast cards found (layout changed?). Nothing uploaded.")
+        return
     client = NotionClient(token=NOTION_TOKEN, database_id=config.DB_IDS['Weather Forecasts'])
     P = client.Props
     rel_id = get_forecast_relation_id(elevation)

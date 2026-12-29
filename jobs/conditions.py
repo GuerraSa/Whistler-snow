@@ -106,7 +106,9 @@ def sync_conditions():
                     if imgs:
                         condition = gemini_analyze_sky(imgs[0])
 
-                if temp_val is not None or imgs:
+                if temp_val is None and not imgs:
+                    print(f"⚠️ No temperature or webcam images found for {name}. Nothing uploaded.")
+                else:
                     now = datetime.now(utils.WHISTLER_TZ)
                     P = client_conditions.Props
                     row_props = {
