@@ -74,6 +74,7 @@ def sync_conditions():
         browser = p.chromium.launch(headless=True)
         context = browser.new_context()
         page = context.new_page()
+        added = failed = 0
 
         for st in stations:
             props = st['properties']
@@ -121,10 +122,16 @@ def sync_conditions():
                                          in enumerate(imgs)]
                         row_props["Files"] = {"files": files_payload}
 
-                    client_conditions.add_row(properties=row_props)
-                    print(f"✅ Uploaded {name} (Cond: {condition})")
+                    if client_conditions.add_row(properties=row_props):
+                        added += 1
+                        print(f"✅ Uploaded {name} (Cond: {condition})")
+                    else:
+                        failed += 1
+                        print(f"⚠️ Not added: {name} (Cond: {condition})")
 
             except Exception as e:
+                failed += 1
                 print(f"Error {name}: {e}")
 
         browser.close()
+    print(f"✅ Conditions Sync Complete. Added {added}, failed {failed}.")

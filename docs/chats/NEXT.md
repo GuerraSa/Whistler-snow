@@ -1,10 +1,10 @@
 # Start here
 
-Last updated: 2026-12-29. **Where we are:** the four jobs and the service work, and duplicate rows were fixed on 2026-11-25. The project template was added on 2026-12-24.
+Last updated: 2026-12-29. **Where we are:** the four jobs and the service work, and duplicate rows were fixed on 2026-11-25. The project template was added on 2026-12-24. The jobs now report rows Notion refused.
 
 **Next:**
 
-1. The first item in `TODO.md`: jobs say a row was added when Notion refused it.
+1. The next open item in `TODO.md`: decimals in forecast numbers are read wrongly.
 2. Phase 1 in `docs/ROADMAP.md`: tests for the page parsers.
 
 How we got here, newest first: `docs/chats/history.md`, and each chat's report in `docs/chats/`.

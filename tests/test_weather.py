@@ -16,15 +16,18 @@ class FakeClient:
     class Props:
         title = date = select = rich_text = number = relation = staticmethod(lambda value: value)
 
-    def __init__(self, rows):
-        self.rows, self.payloads, self.added = rows, [], []
+    def __init__(self, rows, refused=()):
+        self.rows, self.payloads, self.added, self.refused = rows, [], [], refused
 
     def query_datasource(self, payload=None, strict=False):
         self.payloads.append(payload)
         return self.rows
 
     def add_row(self, properties):
+        if properties["Time of Day"] in self.refused:
+            return None
         self.added.append(properties)
+        return {"id": "new-page"}
 
 
 class TestExistingForecasts(unittest.TestCase):
@@ -70,6 +73,19 @@ class TestSnowForecastUpload(unittest.TestCase):
         fields = ("Time of Day", "High", "Low", "Freezing Level (m)", "Precipitation Amount")
         self.assertEqual([tuple(row[f] for f in fields) for row in client.added],
                          [("AM", None, None, None, 0), ("PM", 0, 0, 0, 0)])
+
+    def test_refused_row_is_reported_not_counted_as_added(self):
+        client = FakeClient([], refused={"PM"})
+        with mock.patch.object(weather.scraper, "scrape_dynamic_content", return_value=SNOW_FORECAST_HTML), \
+                mock.patch.object(weather, "NotionClient", return_value=client), \
+                mock.patch("builtins.print") as printed:
+            weather._process_snow_forecast("https://example.com", "1480m")
+
+        output = "\n".join(str(call.args[0]) for call in printed.call_args_list)
+        self.assertIn("Uploaded 2026-11-25 (AM)", output)
+        self.assertNotIn("Uploaded 2026-11-25 (PM)", output)
+        self.assertIn("Not added: 2026-11-25 (PM)", output)
+        self.assertIn("added 1, failed 1", output)
 
 
 if __name__ == "__main__":

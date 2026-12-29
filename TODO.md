@@ -2,7 +2,7 @@
 
 Small open items: bugs and requests that aren't in a phase of `docs/ROADMAP.md` yet, most important first. `aihub workflow --auto` does the first unchecked one, so each is a task an agent can finish alone: a short line, with where in the code and "Done when:" indented below it. What waits on the owner goes in `docs/chats/NEXT.md` instead.
 
-- [ ] Report rows that Notion refused instead of saying they were added
+- [x] Report rows that Notion refused instead of saying they were added
   Where: jobs/history.py:87, jobs/lifts.py:81, jobs/weather.py:146 and 197, jobs/conditions.py:124. `add_row` returns None when a row isn't created, but every job ignores that and prints that the row was added. Reproduced for snowfall history: one refused row ended in "Added 1 new records".
   Done when: each job counts a row only when `add_row` returned one and prints how many failed, with a test for one job.
 - [x] Leave a missing temperature or freezing level empty instead of 0

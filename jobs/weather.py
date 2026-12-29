@@ -115,6 +115,7 @@ def _process_snow_forecast(url, elevation):
     rel_id = get_forecast_relation_id(elevation)
     title = f"{elevation} - {report_dt_obj.strftime('%Y-%m-%d %H:%M')}"
     existing_keys = fetch_existing_forecasts(client, title)
+    added = failed = 0
 
     for i in range(len(dates)):
         date_key = dates[i]
@@ -143,9 +144,14 @@ def _process_snow_forecast(url, elevation):
         }
 
         if rel_id: props["Forecast Elevation"] = P.relation([rel_id])
-        client.add_row(properties=props)
-        print(f"✅ Uploaded {date_key} ({period})")
+        if client.add_row(properties=props):
+            added += 1
+            print(f"✅ Uploaded {date_key} ({period})")
+        else:
+            failed += 1
+            print(f"⚠️ Not added: {date_key} ({period})")
 
+    print(f"{title}: added {added}, failed {failed}.")
     return minutes_to_update
 
 
@@ -172,6 +178,7 @@ def _process_rwdi_1800m(url, elevation):
     rel_id = get_forecast_relation_id(elevation)
     title = f"{elevation} - {issued.strftime('%Y-%m-%d %H:%M')}"
     existing_keys = fetch_existing_forecasts(client, title)
+    added = failed = 0
 
     for card in cards:
         day_name = card.find("h3", class_="alpine__card-period").get_text(strip=True)
@@ -194,8 +201,14 @@ def _process_rwdi_1800m(url, elevation):
         }
 
         if rel_id: props["Forecast Elevation"] = P.relation([rel_id])
-        client.add_row(properties=props)
-        print(f"✅ Uploaded {day_name} ({forecast_date})")
+        if client.add_row(properties=props):
+            added += 1
+            print(f"✅ Uploaded {day_name} ({forecast_date})")
+        else:
+            failed += 1
+            print(f"⚠️ Not added: {day_name} ({forecast_date})")
+
+    print(f"{title}: added {added}, failed {failed}.")
 
 
 # ==========================================

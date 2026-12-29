@@ -66,7 +66,7 @@ def update_snow_history():
     print(f"   📊 Found {len(existing_dates)} existing records in Notion.")
 
     # 4. Upload New Rows
-    count = 0
+    count = failed = 0
     P = client.Props
 
     for _, row in df.iterrows():
@@ -84,8 +84,11 @@ def update_snow_history():
             "Base (cm)": P.number(row["Base"]),
             "date": P.date(date_iso)
         }
-        client.add_row(properties=props)
-        count += 1
-        print(f"      + Added: {date_iso}")
+        if client.add_row(properties=props):
+            count += 1
+            print(f"      + Added: {date_iso}")
+        else:
+            failed += 1
+            print(f"⚠️ Not added: {date_iso}")
 
-    print(f"✅ Sync Complete. Added {count} new records.")
+    print(f"✅ Sync Complete. Added {count} new records, {failed} failed.")
