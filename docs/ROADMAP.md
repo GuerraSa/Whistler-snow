@@ -15,6 +15,7 @@ Phases in order. Build only what the current phase needs. Tick an item when it's
 - [x] This branch (`adopt-template`) merged
 - [x] The ruleset on GitHub (`scripts/setup-github.sh`, DECISIONS #2)
 - [ ] CI passes on a pull request (`docs/CI.md`)
+  - Not confirmed: look up the result of pull request #3
 
 **Done when:** the branch is merged through a pull request with both reviews and CI, and the ruleset is active.
 

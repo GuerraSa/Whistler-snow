@@ -11,6 +11,7 @@ How we got here, newest first: `docs/chats/history.md`, and each chat's report i
 
 ## Waiting on the owner
 
+- [ ] Look up whether CI passed on pull request #3 (`gh pr checks 3`; if it shows no `checks` job, `gh api repos/GuerraSa/whistler-snow/commits/8c39008/check-runs`, and for GitLab `gh api repos/GuerraSa/whistler-snow/commits/8c39008/status`), then tick or correct the Phase 0 item in `docs/ROADMAP.md`.
 - [ ] Decide about lift status and wait times: should a job read them, or should the README stop mentioning open/close status? Recommended: correct the README, and build it only if you want it.
 
 ## Due
