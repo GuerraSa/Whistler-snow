@@ -1,6 +1,7 @@
 import sys
 import types
 import unittest
+from datetime import datetime
 from unittest import mock
 
 # cred.py is git-ignored; the test needs no real token
@@ -86,6 +87,112 @@ class TestSnowForecastUpload(unittest.TestCase):
         self.assertNotIn("Uploaded 2026-11-25 (PM)", output)
         self.assertIn("Not added: 2026-11-25 (PM)", output)
         self.assertIn("added 1, failed 1", output)
+
+
+SNOW_TABLE = """
+<div class="about-weather-summary__content">Weather (Next 3 days): Turning colder.</div>
+<table class="forecast-table__table">
+  <tr data-row="days"><td data-date="2025-01-01" colspan="2"></td><td data-date="2025-01-02"></td></tr>
+  <tr data-row="time"><td>AM</td><td>night</td><td>AM</td></tr>
+  <tr data-row="phrases"><td><span class="forecast-table__phrase">Showers</span></td>
+    <td><span class="forecast-table__phrase">Snow</span></td>
+    <td><span class="forecast-table__phrase">Clear</span></td></tr>
+  <tr data-row="snow"><td></td><td><span class="snow-amount__value">8</span></td><td></td></tr>
+  <tr data-row="rain"><td><span class="rain-amount__value">3</span></td><td></td><td></td></tr>
+  <tr data-row="temperature-max"><td><span class="temp-value">4</span></td>
+    <td><span class="temp-value">-1</span></td><td><span class="temp-value">-3</span></td></tr>
+  <tr data-row="temperature-min"><td><span class="temp-value">1</span></td>
+    <td><span class="temp-value">-5</span></td><td><span class="temp-value">-7</span></td></tr>
+  <tr data-row="freezing-level"><td><span class="level-value">2300</span></td>
+    <td><span class="level-value">1200</span></td><td><span class="level-value">900</span></td></tr>
+</table>
+"""
+
+RWDI_CARDS = """
+<div class="alpine__card">
+  <h3 class="alpine__card-period">Tonight</h3>
+  <p class="alpine__card-summary">Flurries</p>
+  <p class="alpine__card-temps">Low -6</p>
+</div>
+<div class="alpine__card">
+  <h3 class="alpine__card-period">Thursday</h3>
+  <p class="alpine__card-summary">Sunny</p>
+  <p class="alpine__card-temps">High 2 Low -4</p>
+</div>
+"""
+
+
+class TestForecastReports(unittest.TestCase):
+    def check_report(self, elevation, header, body, expected):
+        client = FakeClient([])
+        title = expected[0]["Elevation + Update Time"]
+
+        def run(html):
+            client.added.clear()
+            with mock.patch.object(weather.scraper, "scrape_dynamic_content", return_value=html), \
+                    mock.patch.object(weather, "NotionClient", return_value=client), \
+                    mock.patch.object(weather, "get_forecast_relation_id", return_value="page-" + elevation) as lookup, \
+                    mock.patch.object(weather, "datetime", wraps=datetime) as clock, \
+                    mock.patch("builtins.print"):
+                clock.now.return_value = datetime(2025, 1, 2, tzinfo=weather.utils.WHISTLER_TZ)
+                weather.update_forecast(elevation)
+            if html != body:
+                lookup.assert_called_once_with(elevation)
+                self.assertEqual(client.payloads[-1], {
+                    "filter": {"property": "Elevation + Update Time", "title": {"equals": title}}
+                })
+
+        run(header + body)
+        self.assertEqual(client.added, expected)
+        client.rows = [{"properties": {
+            "Forecast Date": {"date": {"start": row["Forecast Date"]}},
+            "Time of Day": {"select": {"name": row["Time of Day"]}},
+        }} for row in client.added]
+
+        run(header + body)
+        self.assertEqual(client.added, [])
+        client.rows = client.rows[:1]
+        run(header + body)
+        self.assertEqual(client.added, expected[1:])
+        client.rows = []
+        run(body)
+        self.assertEqual(client.added, [])
+
+    def test_snow_tables(self):
+        header = '<div class="location-subheader-issued__value"><b>9 am 1 Jan 2025</b></div>'
+        for elevation in ("1480m", "2248m"):
+            with self.subTest(elevation=elevation):
+                common = {
+                    "Elevation + Update Time": elevation + " - 2025-01-01 09:00",
+                    "Report Date": "2025-01-01T09:00:00-08:00",
+                    "Forecast Elevation": ["page-" + elevation],
+                    "Forecast Type": "AM", "Synopsis": "Turning colder.",
+                }
+                self.check_report(elevation, header, SNOW_TABLE, [
+                    {**common, "Forecast Date": "2025-01-01", "Time of Day": "AM",
+                     "Daily Summary": "Showers", "High": 4, "Low": 1, "Freezing Level (m)": 2300,
+                     "Precipitation Type": "Rain", "Precipitation Amount": 3},
+                    {**common, "Forecast Date": "2025-01-01", "Time of Day": "Night",
+                     "Daily Summary": "Snow", "High": -1, "Low": -5, "Freezing Level (m)": 1200,
+                     "Precipitation Type": "Snow", "Precipitation Amount": 8},
+                    {**common, "Forecast Date": "2025-01-02", "Time of Day": "AM",
+                     "Daily Summary": "Clear", "High": -3, "Low": -7, "Freezing Level (m)": 900,
+                     "Precipitation Type": "None", "Precipitation Amount": 0},
+                ])
+
+    def test_rwdi_cards(self):
+        header = '<div class="alpine__time-container">Issued Wed Jan 1 · 3:00pm</div>'
+        common = {
+            "Elevation + Update Time": "1800m - 2025-01-01 15:00",
+            "Report Date": "2025-01-01T15:00:00-08:00",
+            "Forecast Elevation": ["page-1800m"],
+        }
+        self.check_report("1800m", header, RWDI_CARDS, [
+            {**common, "Forecast Date": "2025-01-01", "Time of Day": "Tonight",
+             "Daily Summary": "Flurries", "High": None, "Low": -6},
+            {**common, "Forecast Date": "2025-01-02", "Time of Day": "Thursday",
+             "Daily Summary": "Sunny", "High": 2, "Low": -4},
+        ])
 
 
 if __name__ == "__main__":

@@ -20,9 +20,9 @@ Phases in order. Build only what the current phase needs. Tick an item when it's
 **Done when:** the branch is merged through a pull request with both reviews and CI, and the ruleset is active.
 
 ## Phase 1 — Tests for the page parsers
-Only the date helpers and the duplicate check have tests. The parsers read pages that can change without notice.
+The parsers read pages that can change without notice.
 - [x] Snowfall history: rows, days with no numbers yet, days already in Notion
 - [ ] Lift list: rows, header, lifts already in Notion
-- [ ] Forecasts: the snow-forecast.com table (1480m, 2248m) and the 1800m cards, including a page with no issue time
+- [x] Forecasts: the snow-forecast.com table (1480m, 2248m) and the 1800m cards, including a page with no issue time
 
 **Done when:** `scripts/checks.sh` tests each parser with a small made-up HTML page and a fake Notion client, without the network.
