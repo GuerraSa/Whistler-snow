@@ -21,7 +21,7 @@ Phases in order. Build only what the current phase needs. Tick an item when it's
 
 ## Phase 1 — Tests for the page parsers
 The parsers read pages that can change without notice.
-- [ ] Snowfall history: rows, days with no numbers yet, days already in Notion
+- [x] Snowfall history: rows, days with no numbers yet, days already in Notion
 - [ ] Lift list: rows, header, lifts already in Notion
 - [x] Forecasts: the snow-forecast.com table (1480m, 2248m) and the 1800m cards, including a page with no issue time
 

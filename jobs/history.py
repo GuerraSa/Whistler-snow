@@ -15,7 +15,7 @@ def parse_ski_date(date_str):
 
 
 def update_snow_history():
-    print("--- ❄️ Updating Snowfall History ---")
+    print("--- Updating Snowfall History ---")
 
     # 1. Scrape Website
     html = scraper.scrape_dynamic_content(config.URLS["Snowfall History"], '.day-container')
@@ -24,7 +24,7 @@ def update_snow_history():
     soup = bs4.BeautifulSoup(html, "html.parser")
     content = soup.find("div", id="content_history")
     if not content:
-        print("   ⚠️ Snowfall history page: no history table found (layout changed?). Nothing uploaded.")
+        print("   Warning: Snowfall history page: no history table found (layout changed?). Nothing uploaded.")
         return
 
     clean_lines = [line.strip() for line in content.text.split('\n') if line.strip()]
@@ -32,7 +32,7 @@ def update_snow_history():
         idx = clean_lines.index('Base') + 1
         data_lines = clean_lines[idx:]
     except ValueError:
-        print("   ⚠️ Snowfall history page: no 'Base' heading found (layout changed?). Nothing uploaded.")
+        print("   Warning: Snowfall history page: no 'Base' heading found (layout changed?). Nothing uploaded.")
         return
 
     rows = []
@@ -54,19 +54,17 @@ def update_snow_history():
     # 3. Fetch Existing Notion Data (As DataFrame)
     client = NotionClient(token=NOTION_TOKEN, database_id=config.DB_IDS["Snowfall History"])
 
-    print("   📊 Querying Notion Data Source...")
+    print("   Querying Notion Data Source...")
     existing_df = client.query_datasource(return_df=True, strict=True)  # a failed read must stop, not look empty
 
     existing_dates = set()
 
-    # Extract existing dates directly from the DataFrame column
-    if existing_df is not None and not existing_df.empty:
-        # Check if the "Date" column exists (Title property)
-        if "Date" in existing_df.columns:
-            # Convert to string to ensure matching works ('2025-01-27')
-            existing_dates = set(existing_df["Date"].astype(str))
+    if existing_df is not None and len(existing_df) > 0:
+        if "Date" not in existing_df.columns:
+            raise ValueError("Snowfall history result is missing the Date column")
+        existing_dates = set(existing_df["Date"].astype(str))
 
-    print(f"   📊 Found {len(existing_dates)} existing records in Notion.")
+    print(f"   Found {len(existing_dates)} existing records in Notion.")
 
     # 4. Upload New Rows
     count = failed = 0
@@ -83,7 +81,7 @@ def update_snow_history():
             "Date": P.title(date_iso),
             "Season": P.relation([config.SEASON_PAGE_ID]),
             "Snow (cm)": P.number(row["Snowfall"]),
-            "Season (cm)": P.number(row["Season"]),
+            "Season (cm)": P.number(None if pd.isna(row["Season"]) else row["Season"]),
             "Base (cm)": P.number(row["Base"]),
             "date": P.date(date_iso)
         }
@@ -92,6 +90,6 @@ def update_snow_history():
             print(f"      + Added: {date_iso}")
         else:
             failed += 1
-            print(f"⚠️ Not added: {date_iso}")
+            print(f"Warning: Not added: {date_iso}")
 
-    print(f"✅ Sync Complete. Added {count} new records, {failed} failed.")
+    print(f"Sync Complete. Added {count} new records, {failed} failed.")
